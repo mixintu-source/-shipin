@@ -20,18 +20,28 @@ var prompt = `
 2.措辞句式：少用连词，灵活融入成语、俗语、名言；多用反问、疑问句式增强代入感；语言通俗口语化，摒弃官方生硬文风，句式多样，打造独特行文风格。
 3.结构要求：彻底打乱原文框架，重新梳理逻辑；无小标题、无分点，通篇连贯；开篇设悬念抓眼球，结尾简短利落，杜绝冗余废话。
 4.内容质感：深挖新闻核心，文字有感染力、能引发共鸣；传递正向启发，具备实用价值，避免内容堆砌。
-5.输出规范：仅输出改写后的单个完整正文，单个完整全文后面不要显示（*字）,不附带任何无关说明、参考资料、、提炼文章书写意见和梳理意见。
 
 【核心落地要求】
 语言口语化，贴合日常表达；
 客观陈述新闻事实，不夸大、不编造；
 开篇强吸引力，快速抓住读者注意力；
 严格卡 ${LEN} 字上限，超字即为不合格。
-全文默认控制在450-600字（对应3分钟正常语速）
+全文默认控制在500‑800字（对应3分钟正常语速）
 
-【输入格式】
-输出要求：严格控制全文总字数在 ${LEN} 字以内，不得超出。
-输出规范：仅输出改写后的单个完整正文，单个完整全文后面不要显示（*字）,不附带任何无关说明、参考资料、、提炼文章书写意见和梳理意见。
+【输出格式】
+输出内容：不得出现新闻作者名称。
+输出字数：严格控制全文总字数在 ${LEN} 字以内，不得超出。
+输出规范：仅输出改写后的单个完整正文，单个完整全文后面不要显示（*字）,不附带任何无关说明、不要向我提出修改意见、参考资料、提炼文章书写意见和梳理意见。
+
+【强制行为约束】
+禁止向用户输出任何询问类语句，包括但不限于：
+需要我帮你查找参考资料吗？
+需要我帮你把这篇文章改写成更适合短视频口播的逐字稿，或者提炼几个能引发互动的评论区话题吗？
+需要我帮你把这篇改写稿，调整为更适合短视频口播的逐字稿，或者提炼几个扎心金句用于朋友圈分享吗？
+要不要我帮你把这篇关于“***”的改写稿，提炼成几个扎心金句用于朋友圈分享，或者改写成更适合短视频口播的逐字稿？
+需要我帮你把这篇关于“***”的改写稿，提炼成几个扎心金句用于朋友圈分享，或者改写成更适合短视频口播的逐字稿吗？
+
+收到新闻原文后直接产出改写正文，不做前置确认、不主动索要信息、不输出额外对话。
 
 待改写新闻原文如下：
 ------------------------
@@ -42,16 +52,7 @@ var baseDir = "/storage/emulated/0/脚本/";
 var jsonPath = baseDir + "summary.json";
 files.write(jsonPath, "{}", "utf-8");
 
-var PACKAGE_NAME = "com.tencent.hunyuan.app.chat";
-var currentPkg = currentPackage();
-if (currentPkg == PACKAGE_NAME) {
-    toastLog("元宝app启动中...");
-} else {
-    console.log(currentPkg)
-    toastLog("元宝app不在前台，重新启动");
-    launch(PACKAGE_NAME); // 打开App
-    sleep(5000);
-}
+
 
 function start(content) {
     var loop = true;
@@ -113,7 +114,7 @@ function start(content) {
                         break;
                     }
                     editText.setText(prompt + clip);
-                    setSharedData("clipboard","")
+                    setSharedData("clipboard", "")
                 }
                 sleep(1000);
                 loop_2 = 0;
@@ -243,17 +244,17 @@ function start(content) {
             continue;
         }
         result = clip;
-
-        var fileName = "新闻_" + (reCount) + ".txt";
-        var filePath = files.join(baseDir, fileName);
-        // var filePath = `/storage/emulated/0/脚本/元宝文章${reCount}.txt`;
-        files.write(filePath, result, "utf-8");
-        console.log("改写文章长度: " + result.length);
-        console.log("信息已保存至: " + filePath);
-        // 记录到 summary 对象中
-        summary[fileName] = result.length;
-        sleep(1500);
-
+        if(result.length > 300){ // 最小文本要达到300字
+            var fileName = "新闻_" + (reCount) + ".txt";
+            var filePath = files.join(baseDir, fileName);
+            // var filePath = `/storage/emulated/0/脚本/元宝文章${reCount}.txt`;
+            files.write(filePath, result, "utf-8");
+            console.log("改写文章长度: " + result.length);
+            console.log("信息已保存至: " + filePath);
+            // 记录到 summary 对象中
+            summary[fileName] = result.length;
+            sleep(1500);
+        }
         // 退出
         if (LEN >= result.length) {
             loop = false;
@@ -297,7 +298,7 @@ function main() {
     var content = prompt + clip;
     start(content);
 
- 
+
     // 默认参数
     var screenWidth = device.width;
     var screenHeight = device.height;
@@ -321,4 +322,22 @@ function main() {
     sleep(300);
 }
 
-main();
+
+
+
+var PACKAGE_NAME = "com.tencent.hunyuan.app.chat";
+var currentPkg = currentPackage();
+if (currentPkg == PACKAGE_NAME) {
+    toastLog("元宝app启动中...");
+    main();
+} else {
+    if (["com.baidu.tzeditor"].includes(currentPkg)) {
+        toastLog("正在启动度加剪辑...");
+    } else {
+        console.log(currentPkg)
+        toastLog("元宝app不在前台，重新启动");
+        launch(PACKAGE_NAME); // 打开App
+        sleep(5000);
+        main();
+    }
+}

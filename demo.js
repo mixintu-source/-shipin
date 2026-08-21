@@ -12,8 +12,6 @@ var bezierPlus = require('./bezier.js');
 var smartDoubleClick = bezierPlus.smartDoubleClick;
 var multiFingerBezierSwipe = bezierPlus.multiFingerBezierSwipe;
 var multiFingerStraightSwipe = bezierPlus.multiFingerStraightSwipe;
-
-
 const DebugRect = require('./debug_rect.js');
 
 // var seekBar = id("publish_to_baidu").findOne(2000);
@@ -26,42 +24,26 @@ const DebugRect = require('./debug_rect.js');
 // var cy = rect.centerY();
 // DebugRect.debugRect(seekBar); // 可视化控件
 
-var TextViews = className("android.widget.TextView").find()
-var array = ["微信", "朋友圈", "转发头条", "私信", "豆包AI", "图片分享", "全文分享", "系统分享"];
-var view_flag = TextViews == null ? false : TextViews.some(function (view) {
-    if(array.includes(view.text())){
-        console.log("view: ",view)
-        return true;
-    }
-    return false;
-});
-console.log(view_flag)
+
+var liveWindow = id("com.baidu.tzeditor:id/liveWindow");
+var liveWindow_target = liveWindow.findOne(2000);
+// 视频字幕
+rect = liveWindow_target.bounds();
+var cx = rect.centerX();
+var cy = rect.centerY();
 
 
-// setInterval(function () { }, 1000);
-// console.log("[ScriptQueue] 主脚本保持运行中...");
+rect.left = cx / 2; // 手机的坐标向右边移动 270
+rect.right = rect.right - cx / 2; // 手机的坐标向左边移动 270
+// rect.top = cy + cy / 3; // 手机的坐标向下边移动 732
+// rect.bottom = rect.bottom - cy / 3; // 手机的坐标向上边移动 244 （1332 - 1088= 244）
 
-// 提取数字的函数（使用正则表达式）
-function extractNumber(text) {
-    try {
-        if (text == null) {
-            // 找不到数字返回0
-            return 0;
-        }
-        // 使用正则匹配数字（支持整数和小数）
-        var pattern = /(\d+)/;
-        var matchResult = pattern.exec(text);
+var top = cy + cy / 4; // 手机的坐标向下边移动 732
+var bottom = rect.bottom - cy / 3; // 手机的坐标向上边移动 244 （1332 - 1088= 244）
+rect.top = top
+rect.bottom = bottom
 
-        if (matchResult !== null && matchResult.length > 0) {
-            // 提取到的数字转为数值类型
-            return parseInt(matchResult[0], 10);
-        } else {
-            // 找不到数字返回0
-            return 0;
-        }
-    } catch (e) {
-        // 异常处理：如正则匹配失败等
-        console.log("提取数字出错：" + e.message);
-        return 0;
-    }
-}
+DebugRect.debugRect(liveWindow_target, rect); // 可视化控件
+setInterval(function () { }, 1000);
+console.log("[ScriptQueue] 主脚本保持运行中...");
+sleep(15000);

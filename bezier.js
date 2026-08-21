@@ -334,7 +334,8 @@ function smartClick(uiObject, options) {
         if (clicked) {
             return true;
         } else {
-            console.log("原生点击失败");
+            // console.log("原生点击失败");
+            clicked = false;
         }
     }
 

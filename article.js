@@ -173,8 +173,31 @@ function main() {
     sleep(300);
 }
 
-// 后面 判断 clip 是否为空字符串 ，
-main();
 
-// className android.widget.TextView
-// text 私信
+var PACKAGE_NAME = "com.ss.android.article.news"; // 今日头条包名
+var currentPkg = currentPackage();
+if (currentPkg == PACKAGE_NAME) {
+    toastLog("头条app启动中...");
+    main();
+} else {
+    if (["com.baidu.tzeditor"].includes(currentPkg)) {
+        toastLog("正在启动度加剪辑...");
+    } else {
+        console.log(currentPkg)
+        toastLog("头条app不在前台，重新启动");
+        launch(PACKAGE_NAME); // 打开App
+        sleep(5000);
+        main();
+    }
+}
+
+
+// var currentPkg = currentPackage();
+// if (["com.baidu.tzeditor"].includes(currentPkg)) {
+//     toastLog("正在启动度加剪辑...");
+// } else {
+//     // 后面 判断 clip 是否为空字符串 ，
+//     main();
+//     // className android.widget.TextView
+//     // text 私信
+// }
